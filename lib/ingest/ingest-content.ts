@@ -1,6 +1,6 @@
 import { normalizeInput } from "@/lib/ingest/normalize";
 import { processWithAI } from "@/lib/ai/process-with-ai";
-import { embedTexts } from "@/lib/ai/embeddings";
+import { generateEmbeddings } from "@/lib/ai/embeddings";
 import { insertDocument } from "@/lib/db/documents";
 import { upsertTagsAndLinks } from "@/lib/db/tags";
 import { insertChunksWithEmbeddings } from "@/lib/db/chunks";
@@ -13,7 +13,7 @@ export async function ingestContent(input: string, userId: string) {
   }
 
   const ai = await processWithAI(normalized.rawContent);
-  const vectors = await embedTexts(ai.chunks);
+  const vectors = await generateEmbeddings(ai.chunks);
 
   const documentId = await insertDocument({
     userId,

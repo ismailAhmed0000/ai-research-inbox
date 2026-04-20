@@ -11,3 +11,7 @@ export async function embedTexts(texts: string[]) {
 
   return vectors;
 }
+
+export async function generateEmbeddings(chunks: string[]) {
+  return embedTexts(chunks);
+}

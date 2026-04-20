@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## AI Research Inbox
 
-## Getting Started
+AI Research Inbox is a personal knowledge system where users can ingest YouTube
+links, article URLs, or raw text and get:
 
-First, run the development server:
+- AI summary
+- key points
+- auto-generated tags
+- semantic chunk embeddings
+
+The app stores everything in Supabase (PostgreSQL + pgvector) and supports
+semantic search over saved knowledge.
+
+## Tech Stack
+
+- Next.js App Router + TypeScript
+- Tailwind CSS
+- Supabase Auth + Postgres + pgvector
+- Gemini API for summarization/tagging/embeddings
+
+## Environment Variables
+
+Create `.env.local`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+GEMINI_API_KEY=<gemini-api-key>
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run the migration in your Supabase SQL editor:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `supabase/migrations/0001_init.sql`
 
-## Learn More
+This creates:
 
-To learn more about Next.js, take a look at the following resources:
+- `documents`
+- `tags`
+- `document_tags`
+- `document_chunks` with pgvector
+- RLS policies + semantic search RPC `match_document_chunks`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Install and Run
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm install
+pnpm dev
+```
 
-## Deploy on Vercel
+Open [http://localhost:3000](http://localhost:3000).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Routes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `/` Landing + auth
+- `/inbox` Submit URL/text and process with AI
+- `/dashboard` Browse documents, filter by tag, semantic search
+- `/item/[id]` Full document detail
+- `/api/search` Semantic search endpoint
+- `/api/documents` List documents endpoint
+- `/api/documents/[id]` Document detail endpoint

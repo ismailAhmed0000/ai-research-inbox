@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { embedTexts } from "@/lib/ai/embeddings";
+import { search } from "@/lib/search/search";
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,17 +14,8 @@ export async function POST(req: NextRequest) {
     if (userError || !authData.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-
-    const [queryVector] = await embedTexts([query]);
-
-    const { data, error } = await supabase.rpc("match_document_chunks", {
-      query_embedding: queryVector,
-      match_count: 10,
-    });
-
-    if (error) throw error;
-
-    return NextResponse.json({ results: data ?? [] });
+    const results = await search(supabase, query);
+    return NextResponse.json({ results });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unexpected error" },

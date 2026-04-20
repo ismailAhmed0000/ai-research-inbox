@@ -9,6 +9,11 @@ const aiOutputSchema = z.object({
   chunks: z.array(z.string()).min(1),
 });
 
+function parseJsonPayload(input: string) {
+  const clean = input.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+  return JSON.parse(clean);
+}
+
 export async function processWithAI(rawContent: string): Promise<AIOutput> {
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
@@ -34,8 +39,13 @@ Content:
   const response = await model.generateContent(prompt);
   const text = response.response.text().trim();
 
-  const clean = text.replace(/^```json/, "").replace(/```$/, "").trim();
-  const parsed = JSON.parse(clean);
-
-  return aiOutputSchema.parse(parsed);
+  try {
+    return aiOutputSchema.parse(parseJsonPayload(text));
+  } catch {
+    const retry = await model.generateContent(
+      `Your last response was invalid. Return ONLY valid JSON matching the schema.\n\n${prompt}`
+    );
+    const retryText = retry.response.text().trim();
+    return aiOutputSchema.parse(parseJsonPayload(retryText));
+  }
 }
